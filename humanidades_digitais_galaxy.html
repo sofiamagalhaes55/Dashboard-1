@@ -1,0 +1,437 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=Orbitron:wght@400;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:transparent}
+  #galaxy-container{
+    width:100%;min-height:600px;
+    background:radial-gradient(ellipse at 20% 30%, #0d0a2e 0%, #050415 40%, #000108 100%);
+    border-radius:16px;
+    position:relative;overflow:hidden;
+    font-family:'Space Grotesk',sans-serif;
+  }
+  #stars-bg{position:absolute;inset:0;pointer-events:none}
+  #canvas{display:block;width:100%;cursor:grab}
+  #canvas:active{cursor:grabbing}
+  #ui-overlay{position:absolute;top:0;left:0;width:100%;pointer-events:none;z-index:10}
+  #title-bar{
+    padding:18px 24px 0;
+    pointer-events:none;
+  }
+  .galaxy-title{
+    font-family:'Orbitron',monospace;font-size:15px;font-weight:700;
+    color:#a78bfa;letter-spacing:3px;text-transform:uppercase;
+    text-shadow:0 0 20px #7c3aed88;
+  }
+  .galaxy-sub{font-size:11px;color:#6b7280;letter-spacing:2px;margin-top:2px}
+  #legend{
+    position:absolute;bottom:16px;left:16px;
+    display:flex;flex-wrap:wrap;gap:8px;
+    pointer-events:none;z-index:10;
+    max-width:360px;
+  }
+  .leg-item{
+    display:flex;align-items:center;gap:5px;
+    font-size:10px;color:#9ca3af;letter-spacing:0.5px;
+  }
+  .leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  #stats-bar{
+    position:absolute;top:16px;right:16px;
+    display:flex;flex-direction:column;gap:6px;
+    pointer-events:none;z-index:10;
+  }
+  .stat-item{text-align:right;font-size:10px;color:#6b7280;letter-spacing:1px}
+  .stat-num{font-family:'Orbitron',monospace;font-size:18px;font-weight:700;color:#e879f9;display:block}
+  #tooltip{
+    position:fixed;
+    background:rgba(5,4,21,0.97);
+    border:1px solid #4c1d9566;
+    border-radius:12px;
+    padding:14px 18px;
+    max-width:300px;
+    pointer-events:none;
+    z-index:1000;
+    display:none;
+    box-shadow:0 0 30px #7c3aed33;
+  }
+  .tt-year{font-family:'Orbitron',monospace;font-size:10px;color:#7c3aed;letter-spacing:2px;margin-bottom:6px}
+  .tt-title{font-size:13px;font-weight:500;color:#f5f3ff;line-height:1.4;margin-bottom:6px}
+  .tt-author{font-size:11px;color:#a78bfa;margin-bottom:8px}
+  .tt-cat{font-size:10px;color:#6b7280;margin-bottom:4px}
+  .tt-badge{
+    display:inline-block;padding:2px 8px;border-radius:20px;
+    font-size:9px;letter-spacing:0.5px;margin:2px 2px 0 0;
+  }
+  .tt-inst{font-size:10px;color:#4ade80;margin-top:8px;letter-spacing:0.5px}
+  .tt-degree{font-size:9px;letter-spacing:1px;text-transform:uppercase;margin-top:4px}
+  #filters{
+    position:absolute;top:55px;left:16px;
+    display:flex;gap:6px;flex-wrap:wrap;
+    z-index:10;pointer-events:all;
+    max-width:420px;
+  }
+  .filter-btn{
+    padding:4px 10px;border-radius:20px;border:1px solid transparent;
+    font-size:10px;letter-spacing:0.5px;cursor:pointer;
+    transition:all 0.2s;background:rgba(0,0,0,0.4);
+    color:#9ca3af;font-family:'Space Grotesk',sans-serif;
+  }
+  .filter-btn.active{color:#fff;border-color:currentColor}
+  #year-info{
+    position:absolute;bottom:16px;right:16px;
+    font-family:'Orbitron',monospace;font-size:10px;color:#374151;
+    letter-spacing:1px;z-index:10;pointer-events:none;
+  }
+</style>
+
+<div id="galaxy-container">
+  <div id="stars-bg"></div>
+  <canvas id="canvas"></canvas>
+  <div id="ui-overlay">
+    <div id="title-bar">
+      <div class="galaxy-title">Galáxia das Humanidades Digitais</div>
+      <div class="galaxy-sub">41 TESES · REPOSITÓRIOS PORTUGUESES · 2017–2025</div>
+    </div>
+    <div id="filters"></div>
+    <div id="stats-bar">
+      <div class="stat-item"><span class="stat-num">41</span>teses</div>
+    </div>
+  </div>
+  <div id="legend"></div>
+  <div id="year-info">clique numa estrela para explorar</div>
+</div>
+<div id="tooltip"></div>
+
+<script>
+const THESES = [{"title":"App de realidade aumentada para museus: design da interface gráfica","author":"Guimarães","year":2025,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Minho","category":"Edição digital","categories":["Edição digital","Património digital","Humanidades espaciais / GIS","Visualização de informação","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Design de aplicações","UX/UI","Aplicação móvel","Realidade aumentada","Museus","App design"],"abstract":"O presente relatório de estágio curricular integra-se no segundo semestre do segundo ano do Mestrado em Humanidades Digitais da Universidade do Minho...","url":"https://repositorium.uminho.pt/entities/publication/ffbfcedb-a5e1-4068-9047-ed476ec57eef"},{"title":"Comunicação digital do projeto europeu PhD4Moz","author":"Leão","year":2025,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Minho","category":"Edição digital","categories":["Edição digital","Humanidades espaciais / GIS","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["PhD4Moz","Wordpress","Comunicação digital","Ciências da Saúde","Moçambique"],"abstract":"Este projeto curricular, inserido no Mestrado em Humanidades Digitais...","url":"https://repositorium.uminho.pt/entities/publication/e9d4a1a5-b6af-4360-a397-536237569b93"},{"title":"Comunicação multimodal do projeto UMinho em Campo com IA Generativa","author":"Santana","year":2025,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Minho","category":"Edição digital","categories":["Edição digital","Humanidades espaciais / GIS","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Aprendizagem-serviço","Comunicação multimodal","IA Generativa","Voluntariado"],"abstract":"Este relatório, realizado no âmbito do Mestrado em Humanidades Digitais...","url":""},{"title":"Design de experiência e interface para marketing digital na iCognitus","author":"Guimarães","year":2025,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Minho","category":"Edição digital","categories":["Edição digital","Humanidades espaciais / GIS","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Figma","iCognitus","Marketing Digital","UX/UI design"],"abstract":"Este relatório descreve o estágio curricular realizado na empresa iCognitus4ALL...","url":""},{"title":"Museus em Transformação: Curadoria e Humanidades Digitais nos Modelos de Avaliação de Impacto","author":"Gertrudes","year":2025,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade Nova de Lisboa","category":"Património digital","categories":["Património digital","Preservação digital","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Avaliação de Impacto","Museus","Curadoria Digital"],"abstract":"A avaliação de impacto estabeleceu-se como uma ferramenta indispensável...","url":""},{"title":"O livro antigo na Biblioteca Municipal Fernando Piteira Santos: projeto de coleção digital","author":"Tomás","year":2025,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade de Lisboa","category":"Arquivos e bibliotecas digitais","categories":["Arquivos e bibliotecas digitais","Edição digital","Património digital","Humanidades espaciais / GIS","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Livro antigo","Digitalização","Biblioteca Municipal"],"abstract":"Este trabalho visa elaborar uma proposta de projeto de digitalização...","url":"https://repositorio.ulisboa.pt/entities/publication/d9e91ebd-1bac-44cf-b4ec-37a94e0d8da6"},{"title":"Padrões agroecológicos históricos em Portugal: IA e SIG","author":"Carvalho","year":2025,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade de Lisboa","category":"Edição digital","categories":["Edição digital","Humanidades espaciais / GIS","Análise textual e NLP","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["K-means","Reconhecimento Ótico de Caracteres","Análise espacial","Humanidades digitais"],"abstract":"Esta dissertação explora como a Inteligência Artificial e os SIG podem contribuir...","url":"https://repositorio.ulisboa.pt/entities/publication/f9a1285a-3aa2-4a29-b040-8bc5bb2c0223"},{"title":"Por Entre Espelhos, Covas e Ecrãs: a Criança Transgressiva de Lewis Carroll no Videojogo","author":"Bispo","year":2025,"doc_type":"doctoral thesis","degree":"doutoramento","institution":"Universidade Nova de Lisboa","category":"Métodos computacionais aplicados às humanidades","categories":["Métodos computacionais aplicados às humanidades"],"keywords":["Videojogo","Infância","Lewis Carroll","Era Vitoriana","Humanidades Digitais"],"abstract":"Partindo de uma leitura de Alice's Adventures In Wonderland de Lewis Carroll...","url":""},{"title":"RELIA: Roteiro empático de leitura com Inteligência Artificial","author":"Mota","year":2025,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Minho","category":"Edição digital","categories":["Edição digital","Humanidades espaciais / GIS","Análise textual e NLP","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Leitura literária","Inteligência Artificial","Humanidades Digitais","Taxonomia de Bloom"],"abstract":"A leitura literária enfrenta desafios significativos na era digital...","url":"https://repositorium.uminho.pt/entities/publication/94121a8f-18f6-4ca4-8f4a-6c84760ed3b6"},{"title":"Sistema operativo orientado às ontologias","author":"Barata","year":2025,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Minho","category":"Edição digital","categories":["Edição digital","Humanidades espaciais / GIS","Visualização de informação","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Ontologias","Humanidades digitais","Filosofia Unix","Representação do conhecimento"],"abstract":"Esta tese apresenta o desenvolvimento de um sistema operativo baseado em ontologias...","url":"https://repositorium.uminho.pt/entities/publication/bd8c2184-bcea-409e-a40c-74feec5fb58f"},{"title":"Transformação digital em museus: visita virtual e modelação 3D","author":"Santos","year":2025,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Minho","category":"Edição digital","categories":["Edição digital","Património digital","Humanidades espaciais / GIS","Preservação digital","Visualização de informação","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Realidade virtual","Museu digital","Fotogrametria","Digital humanities"],"abstract":"Num contexto em que o metaverso se consolida como uma nova fronteira digital...","url":"https://repositorium.uminho.pt/entities/publication/1f93df38-c1a3-4b25-af3b-96511abd20e7"},{"title":"Um sopro de vida em desedição: manuscritos de Clarice Lispector","author":"Oliveira","year":2025,"doc_type":"doctoral thesis","degree":"doutoramento","institution":"Universidade de Coimbra","category":"Humanidades espaciais / GIS","categories":["Humanidades espaciais / GIS","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Edição fragmentária","Arqueologia","Materialidade textual","Um sopro de vida"],"abstract":"A pesquisa propõe uma abordagem arqueológica dos manuscritos de Clarice Lispector...","url":"https://estudogeral.uc.pt/handle/10316/122000"},{"title":"Coleção de livro antigo da Biblioteca Vítor Aguiar e Silva: proposta para Biblioteca Digital","author":"Serra","year":2024,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Minho","category":"Arquivos e bibliotecas digitais","categories":["Arquivos e bibliotecas digitais","Edição digital","Património digital","Humanidades espaciais / GIS","Preservação digital","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Biblioteca Digital","Livro antigo","Digitalização e preservação digital"],"abstract":"A Biblioteca Vítor Aguiar e Silva do CEHUM é detentora de obras impressas de valor histórico...","url":"https://repositorium.uminho.pt/entities/publication/9353d0c0-64f5-4504-a991-b0266f9a9849"},{"title":"Como atrair digitalmente o público do século XXI — Markate","author":"Sousa","year":2024,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Minho","category":"Edição digital","categories":["Edição digital","Humanidades espaciais / GIS","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Marketing digital","Redes Sociais","Planeamento"],"abstract":"Este relatório relata mais de 3 meses de estágio curricular na agência Markate...","url":"https://repositorium.uminho.pt/entities/publication/348ab5ed-513f-4ff7-978d-877aa5958311"},{"title":"Comunicação digital de ciência com IA no ITQB NOVA","author":"Barros","year":2024,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Minho","category":"Edição digital","categories":["Edição digital","Humanidades espaciais / GIS","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Comunicação digital","Comunicação de ciência","Inteligência artificial","Simplificação de texto"],"abstract":"Neste relatório de estágio, destaco a importância da minha experiência no ITQB NOVA...","url":"https://repositorium.uminho.pt/entities/publication/46fd051f-dab3-4b6b-b970-edfb4dc49c2c"},{"title":"Criar e comunicar no digital dentro de uma agência de marketing","author":"Sá","year":2024,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Minho","category":"Humanidades espaciais / GIS","categories":["Humanidades espaciais / GIS","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Humanidades digitais","Marketing digital","Planeamento","Estágio curricular"],"abstract":"Este relatório relata quatro meses de estágio na agência Markate...","url":"https://repositorium.uminho.pt/entities/publication/7cc8c202-3edb-4bf7-9619-22e76ad1beba"},{"title":"DataViz: aplicativo em R Shiny para escolha de visualizações de dados","author":"Ferreira","year":2024,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Minho","category":"Edição digital","categories":["Edição digital","Humanidades espaciais / GIS","Visualização de informação","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Visualização de dados","Estatística","Humanidades Digitais","R Shiny"],"abstract":"A análise e interpretação de informações quantitativas são fundamentais...","url":"https://repositorium.uminho.pt/entities/publication/eb5b009a-f025-4303-a98b-e5b9503354c7"},{"title":"Finger-Counting in Illuminated Grammatical Manuscripts (12th–13th c.)","author":"Fernandes","year":2024,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade Nova de Lisboa","category":"Métodos computacionais aplicados às humanidades","categories":["Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Santa Cruz","Alcobaça","Middle ages","Rabanus Maurus","De temporum ratione"],"abstract":"A sophisticated system of finger-counting was developed in Greco-Roman antiquity...","url":""},{"title":"Memória Curta: A Lã e a Neve como Espelho da Revolução Silenciada","author":"Correia","year":2024,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade da Beira Interior","category":"Edição digital","categories":["Edição digital","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["A Lã e a Neve","Ferreira de Castro","Humanidades Digitais","Neorrealismo"],"abstract":"No atual contexto de polarizações políticas, A Lã e a Neve emerge como recurso literário essencial...","url":"https://ubibliorum.ubi.pt/entities/publication/2eb4bf38-6af4-4bd8-8df1-7ab6cf879e3f"},{"title":"Mídias digitais no ensino de língua inglesa: criação de recursos educativos","author":"Santana","year":2024,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Minho","category":"Edição digital","categories":["Edição digital","Humanidades espaciais / GIS","Visualização de informação","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Tecnologias","Ensino de língua inglesa","Mídias digitais","Pandemia"],"abstract":"Esta dissertação realiza uma revisão de artigos entre 2020 e 2023...","url":"https://repositorium.uminho.pt/entities/publication/51c20308-1ce9-41a6-98f2-e06744f2a732"},{"title":"Preservação digital de património municipal no Arquivo de Neuchâtel","author":"Paço","year":2024,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Minho","category":"Arquivos e bibliotecas digitais","categories":["Arquivos e bibliotecas digitais","Edição digital","Património digital","Humanidades espaciais / GIS","Preservação digital","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Arquivo Municipal","Preservação digital","Memória coletiva","Neuchâtel"],"abstract":"Este relatório apresenta a experiência em preservação digital no Arquivo de Neuchâtel...","url":"https://repositorium.uminho.pt/entities/publication/248ca0d4-9d0b-451d-bb2b-abc0fa09e6a4"},{"title":"Processamento linguístico de narrativas de crianças lusodescendentes","author":"Antunes","year":2024,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Minho","category":"Edição digital","categories":["Edição digital","Património digital","Humanidades espaciais / GIS","Análise textual e NLP","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Corpus de narrativas","Crianças bilingues","Processamento de linguagem natural","Português língua de herança"],"abstract":"Este projeto conjugará o bilinguismo e a análise e tratamento de corpora...","url":"https://repositorium.uminho.pt/entities/publication/f4603023-4ea2-4d68-8b42-1812322738e1"},{"title":"Realidade Aumentada, Passado-Presente-Futuro: Humanidades Digitais em Valongo","author":"Rodrigues","year":2024,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Porto","category":"Edição digital","categories":["Edição digital","Património digital","Humanidades espaciais / GIS","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Realidade aumentada","Humanidades Digitais","Valongo","Patrimônio"],"abstract":"Digital humanities involve the systematic study of the record of human experience...","url":"https://repositorio-aberto.up.pt/handle/10216/160459"},{"title":"Sistema integrado para edição eletrónica de forais medievais portugueses","author":"Sousa","year":2024,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade de Aveiro","category":"Edição digital","categories":["Edição digital","Humanidades espaciais / GIS","Visualização de informação","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Edição crítica","Forais medievais","Glossário interativo","TEI"],"abstract":"As humanidades digitais integram tecnologia e métodos computacionais na pesquisa...","url":"https://ria.ua.pt/handle/10773/42068"},{"title":"A Vida e a Morte das comunidades da paróquia de São Bartolomeu de Coimbra","author":"Barreira","year":2023,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade de Coimbra","category":"Património digital","categories":["Património digital","Humanidades espaciais / GIS","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Paróquia urbana","Humanidades digitais","Comunidades medievais","Coimbra","Timelink"],"abstract":"A presente dissertação pretende analisar a igreja colegiada de S. Bartolomeu de Coimbra...","url":"https://estudogeral.uc.pt/handle/10316/108473"},{"title":"Ancestors Note Book: aplicação para memorabilia e genealogia em ontologias","author":"Grenhas","year":2023,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Minho","category":"Edição digital","categories":["Edição digital","Humanidades espaciais / GIS","Análise textual e NLP","Métodos computacionais aplicados às humanidades"],"keywords":["Humanidades digitais","Ontologias OWL2","Genealogia","Inferência"],"abstract":"O tema desta dissertação foi construir um toolkit de apoio ao registo de histórias de família...","url":"https://repositorium.uminho.pt/entities/publication/470211af-84d2-415f-9b1f-7a13e755b1bc"},{"title":"Atitudes perante a morte na sociedade medieval: paróquia de Santiago de Coimbra","author":"Bonora","year":2023,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade de Coimbra","category":"Edição digital","categories":["Edição digital","Património digital","Humanidades espaciais / GIS","Análise textual e NLP","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Medieval Coimbra","Cult of Santiago","Strategies for commemorating death","Digital Humanities"],"abstract":"Este trabalho identificou e analisou as estratégias de comemoração dos mortos medievais...","url":"https://estudogeral.uc.pt/handle/10316/111735"},{"title":"Implementing IIIF for accessibility of cultural heritage resources on the web","author":"Pitta","year":2023,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade Nova de Lisboa","category":"Património digital","categories":["Património digital","Humanidades espaciais / GIS","Métodos computacionais aplicados às humanidades"],"keywords":["IIIF","Interoperabilidade","Humanidades Digitais","Interfaces interativas","Património Cultural"],"abstract":"The accessibility of images-based resources is important for research in the Humanities...","url":""},{"title":"Os conselhos espirituais de um padre no século XVIII: edição e codificação TEI","author":"Piovesan","year":2023,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Minho","category":"Edição digital","categories":["Edição digital","Humanidades espaciais / GIS","Visualização de informação","Métodos computacionais aplicados às humanidades"],"keywords":["Codificação TEI","Crítica textual","Manuscritos de Braga","Espiritualidade"],"abstract":"Este trabalho traz à luz um conteúdo inédito encontrado no Arquivo Distrital de Braga...","url":"https://repositorium.uminho.pt/entities/publication/b581ec3d-4f83-41ab-ada5-9e79a939977f"},{"title":"Património ferroviário e urbanismo em cidades portuárias da Península Ibérica","author":"Lourencetti","year":2023,"doc_type":"doctoral thesis","degree":"doutoramento","institution":"Universidade de Évora","category":"Património digital","categories":["Património digital","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Património Ferroviário","Porto","Urbanismo","Cidade Portuária","Península Ibérica"],"abstract":"Esta investigação identifica as semelhanças entre caminho de ferro e porto nas cidades ibéricas...","url":"http://dspace.uevora.pt/rdpc/handle/10174/35754"},{"title":"Projeto Liderα: plataforma de liderança feminina em tecnologia","author":"Alves","year":2023,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Minho","category":"Edição digital","categories":["Edição digital","Humanidades espaciais / GIS","Visualização de informação","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Liderança feminina","Tecnologia","Mentoria","Mapeamento"],"abstract":"A escada de ascensão profissional para as mulheres tem mais degraus...","url":"https://repositorium.uminho.pt/entities/publication/ffddfb04-6f65-468e-9bd4-9e0f9ec83363"},{"title":"Práticas de letramento em comunidades virtuais: o gênero fanfiction","author":"Clemente","year":2023,"doc_type":"doctoral thesis","degree":"doutoramento","institution":"Universidade de Coimbra","category":"Edição digital","categories":["Edição digital","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Fanfiction","Humanidades Digitais","Comunidades Virtuais","Educação"],"abstract":"Esta tese visa compreender as práticas de literacias dos leitores-escritores fãs de ficção...","url":"https://estudogeral.uc.pt/handle/10316/114325"},{"title":"Da narrativa histórica à história digital: edição digital da revista «A Águia»","author":"Guedes","year":2022,"doc_type":"doctoral thesis","degree":"doutoramento","institution":"Universidade Nova de Lisboa","category":"Edição digital","categories":["Edição digital","Humanidades espaciais / GIS","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Humanidades Digitais","Revistas de Ideias e Cultura","História das Ideias","Análise Quantitativa"],"abstract":"As revistas foram o fórum mais relevante de debate e divulgação de ideias...","url":""},{"title":"Gamificação: categorias, técnicas e aplicação no domínio científico","author":"Almeida","year":2022,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Minho","category":"Edição digital","categories":["Edição digital","Património digital","Humanidades espaciais / GIS","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Gamificação","Octalysis","INL","Comunicação de ciência"],"abstract":"Este trabalho visa instruir nos conceitos da gamificação...","url":"https://repositorium.uminho.pt/entities/publication/5cf7d3a8-8e5e-42af-b5c5-5bf4bdfdf321"},{"title":"Terminological Methods in Lexicography: Encoding Terms in General Language Dictionaries","author":"Salgado","year":2022,"doc_type":"doctoral thesis","degree":"doutoramento","institution":"Universidade Nova de Lisboa","category":"Edição digital","categories":["Edição digital","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Metodologia","Dicionário de língua geral","Humanidades digitais","Interoperabilidade"],"abstract":"Os dicionários de língua geral apresentam inconsistências no tratamento lexicográfico especializado...","url":""},{"title":"Northern Portugal literary landscapes: database for LITESCAPE.PT","author":"Grande","year":2021,"doc_type":"master thesis","degree":"mestrado","institution":"Instituto Politécnico do Porto","category":"Património digital","categories":["Património digital","Humanidades espaciais / GIS","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Humanidades digitais","Base de dados","LITESCAPE.PT","Rota turísticas"],"abstract":"O presente relatório de estágio foi concretizado no âmbito do Mestrado em Intercultural Studies...","url":"https://recipp.ipp.pt/entities/publication/96ca1014-c1c7-4f63-8e7b-2bfc65b8cefb"},{"title":"Subsídios para o arquivo do Romanceiro no Brasil","author":"Belmonte","year":2021,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade do Algarve","category":"Arquivos e bibliotecas digitais","categories":["Arquivos e bibliotecas digitais","Edição digital","Património digital","Humanidades espaciais / GIS","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Romanceiro brasileiro","Bibliográfico","Romanceiro Ibérico","Cultural brasileira"],"abstract":"O Romanceiro Ibérico tem sido alvo de estudos acadêmicos. Continua a carecer de organização...","url":"https://sapientia.ualg.pt/entities/publication/791c0590-0878-43cf-a652-59ecc1a173ad"},{"title":"Visualization and analytics of codicological data of Hebrew books","author":"Pateiro","year":2019,"doc_type":"master thesis","degree":"mestrado","institution":"ISCTE","category":"Edição digital","categories":["Edição digital","Humanidades espaciais / GIS","Visualização de informação","Métodos computacionais aplicados às humanidades"],"keywords":["Visual analytics","Data science","Machine learning","Knowledge discovery"],"abstract":"A presente dissertação tem como objetivo obter conhecimento estruturado de manuscritos hebraicos...","url":"https://repositorio.iscte-iul.pt/handle/10071/18501"},{"title":"Bibliotecas digitais para as Humanidades: novos desafios e oportunidades","author":"Guerreiro","year":2018,"doc_type":"doctoral thesis","degree":"doutoramento","institution":"Universidade de Évora","category":"Arquivos e bibliotecas digitais","categories":["Arquivos e bibliotecas digitais","Edição digital","Património digital","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Biblioteca digital","Humanidades digitais","Incunábulo","Livro antigo"],"abstract":"As bibliotecas digitais são cruciais à investigação em Humanidades...","url":"http://dspace.uevora.pt/rdpc/handle/10174/23282"},{"title":"O centro de informação através do computador virtual","author":"Brandão","year":2018,"doc_type":"doctoral thesis","degree":"doutoramento","institution":"Universidade de Évora","category":"Arquivos e bibliotecas digitais","categories":["Arquivos e bibliotecas digitais","Humanidades espaciais / GIS","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Virtualização","Hyper-V","Bibliotecas digitais","Framework"],"abstract":"O objetivo é desenvolver um framework de virtualização para centros de informação...","url":"http://dspace.uevora.pt/rdpc/handle/10174/23158"},{"title":"O contributo das Bibliotecas Públicas Portuguesas para as Humanidades Digitais","author":"Caetano","year":2017,"doc_type":"master thesis","degree":"mestrado","institution":"Universidade de Coimbra","category":"Arquivos e bibliotecas digitais","categories":["Arquivos e bibliotecas digitais","Património digital","Humanidades espaciais / GIS","Métodos computacionais aplicados às humanidades","Ensino e formação"],"keywords":["Humanidades Digitais","Bibliotecas Públicas","Coleções Especiais","Investigação"],"abstract":"Este estudo apresenta uma reflexão sobre o papel das bibliotecas públicas no mundo digital...","url":"https://estudogeral.uc.pt/handle/10316/85399"}];
+
+const CATS = {
+  "Edição digital": {color:"#a78bfa", glow:"#7c3aed"},
+  "Arquivos e bibliotecas digitais": {color:"#34d399", glow:"#059669"},
+  "Património digital": {color:"#f472b6", glow:"#db2777"},
+  "Humanidades espaciais / GIS": {color:"#60a5fa", glow:"#2563eb"},
+  "Métodos computacionais aplicados às humanidades": {color:"#fb923c", glow:"#ea580c"},
+  "Visualização de informação": {color:"#facc15", glow:"#ca8a04"},
+  "Análise textual e NLP": {color:"#e879f9", glow:"#a21caf"}
+};
+
+const INST_SHORT = {
+  "Universidade do Minho":"U.Minho","Universidade de Coimbra":"U.Coimbra",
+  "Universidade Nova de Lisboa":"U.Nova","Universidade de Lisboa":"U.Lisboa",
+  "Universidade de Évora":"U.Évora","Universidade do Porto":"U.Porto",
+  "Universidade de Aveiro":"U.Aveiro","Universidade da Beira Interior":"UBI",
+  "Instituto Politécnico do Porto":"IPP","Universidade do Algarve":"U.Algarve",
+  "ISCTE":"ISCTE"
+};
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const tooltip = document.getElementById('tooltip');
+const container = document.getElementById('galaxy-container');
+
+let W, H, nodes = [], animFrame, activeFilter = 'all', hoveredNode = null;
+let offsetX = 0, offsetY = 0, dragging = false, dragStart = {x:0,y:0};
+
+function resize(){
+  W = container.clientWidth;
+  H = Math.max(520, container.clientHeight || 520);
+  canvas.width = W;
+  canvas.height = H;
+  container.style.height = H+'px';
+  buildStars();
+  buildNodes();
+}
+
+function buildStars(){
+  const bg = document.getElementById('stars-bg');
+  bg.innerHTML = '';
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;';
+  for(let i=0;i<200;i++){
+    const c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    const x=Math.random()*100,y=Math.random()*100,r=Math.random()*1.2+0.2;
+    const op=Math.random()*0.6+0.1;
+    c.setAttribute('cx',x+'%');c.setAttribute('cy',y+'%');c.setAttribute('r',r);
+    c.setAttribute('fill',`rgba(255,255,255,${op})`);
+    if(Math.random()<0.3){
+      c.style.animation=`twinkle ${1.5+Math.random()*3}s infinite alternate`;
+    }
+    svg.appendChild(c);
+  }
+  const style = document.createElementNS('http://www.w3.org/2000/svg','style');
+  style.textContent='@keyframes twinkle{from{opacity:0.1}to{opacity:0.9}}';
+  svg.appendChild(style);
+  bg.appendChild(svg);
+}
+
+function catForThesis(t){
+  if(CATS[t.category]) return t.category;
+  for(const c of t.categories) if(CATS[c]) return c;
+  return "Métodos computacionais aplicados às humanidades";
+}
+
+function buildNodes(){
+  nodes = [];
+  const cx = W/2, cy = H/2;
+  
+  const catList = Object.keys(CATS);
+  const catGroups = {};
+  catList.forEach(c => catGroups[c]=[]);
+  THESES.forEach(t => {
+    const cat = catForThesis(t);
+    catGroups[cat].push(t);
+  });
+
+  const armCount = catList.length;
+  catList.forEach((cat, ci) => {
+    const theses = catGroups[cat];
+    const baseAngle = (ci / armCount) * Math.PI * 2 - Math.PI/2;
+    const spiral = 0.6;
+    
+    theses.forEach((t, ti) => {
+      const tCount = theses.length;
+      const frac = ti / Math.max(tCount-1,1);
+      const angle = baseAngle + frac * (Math.PI * spiral);
+      const minR = 80, maxR = Math.min(W,H)*0.42;
+      const r = minR + frac * (maxR - minR);
+      const jitter = (Math.random()-0.5)*22;
+      const jitterR = (Math.random()-0.5)*18;
+      const x = cx + Math.cos(angle + jitter*0.04) * (r + jitterR);
+      const y = cy + Math.sin(angle + jitter*0.04) * (r + jitterR) * 0.72;
+      
+      const isDr = t.doc_type === 'doctoral thesis';
+      const baseSize = isDr ? 7 : 4.5;
+      const catColor = CATS[cat] || CATS[catList[0]];
+      
+      nodes.push({
+        thesis: t,
+        x, y,
+        baseSize,
+        cat,
+        color: catColor.color,
+        glow: catColor.glow,
+        pulse: Math.random()*Math.PI*2,
+        pulseSpeed: 0.015 + Math.random()*0.01,
+        opacity: 0.85 + Math.random()*0.15,
+        isDr
+      });
+    });
+  });
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  
+  ctx.save();
+  ctx.translate(offsetX, offsetY);
+  
+  const cx = W/2, cy = H/2;
+  
+  // nebula glow rings
+  const catList = Object.keys(CATS);
+  catList.forEach((cat,ci) => {
+    const baseAngle = (ci/catList.length)*Math.PI*2 - Math.PI/2;
+    const gx = cx + Math.cos(baseAngle)*140;
+    const gy = cy + Math.sin(baseAngle)*100;
+    const col = CATS[cat];
+    const grad = ctx.createRadialGradient(gx,gy,0,gx,gy,80);
+    grad.addColorStop(0, col.color+'22');
+    grad.addColorStop(1,'transparent');
+    ctx.fillStyle=grad;
+    ctx.beginPath();ctx.arc(gx,gy,80,0,Math.PI*2);ctx.fill();
+  });
+
+  // center galaxy core
+  const coreGrad = ctx.createRadialGradient(cx,cy,0,cx,cy,55);
+  coreGrad.addColorStop(0,'rgba(167,139,250,0.35)');
+  coreGrad.addColorStop(0.5,'rgba(99,55,210,0.12)');
+  coreGrad.addColorStop(1,'transparent');
+  ctx.fillStyle=coreGrad;
+  ctx.beginPath();ctx.arc(cx,cy,55,0,Math.PI*2);ctx.fill();
+
+  // draw connection lines to center for hovered node
+  if(hoveredNode){
+    ctx.save();
+    ctx.strokeStyle = hoveredNode.color+'44';
+    ctx.lineWidth = 0.5;
+    ctx.setLineDash([2,6]);
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(hoveredNode.x,hoveredNode.y);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  // draw stars (nodes)
+  nodes.forEach(n => {
+    const dimmed = activeFilter !== 'all' && catForThesis(n.thesis) !== activeFilter;
+    if(dimmed) return;
+    
+    n.pulse += n.pulseSpeed;
+    const pulseFactor = 1 + Math.sin(n.pulse)*0.15;
+    const isHovered = n === hoveredNode;
+    const s = n.baseSize * pulseFactor * (isHovered ? 1.8 : 1);
+    
+    // glow
+    const glowSize = s * (isHovered ? 4 : 2.5);
+    const glow = ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,glowSize);
+    glow.addColorStop(0, n.color+(isHovered?'99':'55'));
+    glow.addColorStop(1,'transparent');
+    ctx.fillStyle=glow;
+    ctx.beginPath();ctx.arc(n.x,n.y,glowSize,0,Math.PI*2);ctx.fill();
+    
+    // star core
+    ctx.fillStyle = n.color;
+    ctx.globalAlpha = n.opacity;
+    ctx.beginPath();
+    
+    if(n.isDr){
+      // doctoral = diamond/cross star
+      ctx.save();
+      ctx.translate(n.x,n.y);ctx.rotate(Math.PI/4);
+      ctx.fillRect(-s/2,-s/2,s,s);
+      ctx.restore();
+    } else {
+      ctx.arc(n.x,n.y,s,0,Math.PI*2);
+      ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    
+    // year label for hovered
+    if(isHovered){
+      ctx.fillStyle='#e5e7eb';
+      ctx.font='bold 10px "Space Grotesk",sans-serif';
+      ctx.textAlign='center';
+      ctx.fillText(n.thesis.year, n.x, n.y - s*2.2);
+    }
+  });
+  
+  // dim layer for filter
+  if(activeFilter !== 'all'){
+    nodes.forEach(n => {
+      if(catForThesis(n.thesis) !== activeFilter){
+        ctx.fillStyle='rgba(5,4,21,0.6)';
+        ctx.beginPath();ctx.arc(n.x,n.y,n.baseSize*3,0,Math.PI*2);ctx.fill();
+      }
+    });
+  }
+  
+  ctx.restore();
+  animFrame = requestAnimationFrame(draw);
+}
+
+// interaction
+canvas.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left - offsetX;
+  const my = e.clientY - rect.top - offsetY;
+  
+  if(dragging){
+    offsetX = e.clientX - dragStart.x;
+    offsetY = e.clientY - dragStart.y;
+    return;
+  }
+  
+  let found = null;
+  let minDist = 20;
+  nodes.forEach(n => {
+    const d = Math.hypot(n.x - mx, n.y - my);
+    if(d < minDist){minDist = d; found = n;}
+  });
+  
+  hoveredNode = found;
+  
+  if(found){
+    const t = found.thesis;
+    const catColor = CATS[found.cat] || {color:'#a78bfa'};
+    const degLabel = t.degree === 'doutoramento' ? '⬥ DOUTORAMENTO' : '◉ MESTRADO';
+    const kws = t.keywords.map(k=>`<span class="tt-badge" style="background:${catColor.color}22;color:${catColor.color};border:1px solid ${catColor.color}44">${k}</span>`).join('');
+    
+    tooltip.innerHTML = `
+      <div class="tt-year">${t.year} · ${INST_SHORT[t.institution]||t.institution}</div>
+      <div class="tt-title">${t.title}</div>
+      <div class="tt-author">${t.author}</div>
+      <div class="tt-cat" style="color:${catColor.color}">${found.cat}</div>
+      <div style="margin:6px 0">${kws}</div>
+      <div class="tt-inst">${t.institution}</div>
+      <div class="tt-degree" style="color:${catColor.color}99">${degLabel}</div>
+      ${t.url ? `<div style="margin-top:8px;font-size:10px;color:#4c1d95">↗ clique para abrir</div>` : ''}
+    `;
+    tooltip.style.display='block';
+    const tx = e.clientX + 16;
+    const ty = e.clientY - 20;
+    const tW = 300, tH = 200;
+    tooltip.style.left = Math.min(tx, window.innerWidth - tW - 10)+'px';
+    tooltip.style.top = Math.min(ty, window.innerHeight - tH - 10)+'px';
+    canvas.style.cursor = t.url ? 'pointer' : 'default';
+  } else {
+    tooltip.style.display='none';
+    canvas.style.cursor = dragging ? 'grabbing' : 'grab';
+  }
+});
+
+canvas.addEventListener('click', e => {
+  if(hoveredNode && hoveredNode.thesis.url){
+    window.open(hoveredNode.thesis.url,'_blank');
+  }
+});
+
+canvas.addEventListener('mousedown', e => {
+  dragging = true;
+  dragStart = {x: e.clientX - offsetX, y: e.clientY - offsetY};
+});
+window.addEventListener('mouseup', ()=>{ dragging=false; });
+canvas.addEventListener('mouseleave', ()=>{ tooltip.style.display='none'; hoveredNode=null; });
+
+// filters
+const filtersEl = document.getElementById('filters');
+const allBtn = document.createElement('button');
+allBtn.className='filter-btn active';allBtn.textContent='Todas';
+allBtn.style.borderColor='#a78bfa';allBtn.style.color='#a78bfa';
+allBtn.addEventListener('click',()=>{
+  activeFilter='all';
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  allBtn.classList.add('active');
+});
+filtersEl.appendChild(allBtn);
+
+Object.entries(CATS).forEach(([cat, {color}])=>{
+  const shortCat = {
+    "Edição digital":"Edição digital",
+    "Arquivos e bibliotecas digitais":"Arquivos",
+    "Património digital":"Património",
+    "Humanidades espaciais / GIS":"GIS",
+    "Métodos computacionais aplicados às humanidades":"Métodos comp.",
+    "Visualização de informação":"Visualização",
+    "Análise textual e NLP":"NLP"
+  }[cat] || cat;
+  const btn = document.createElement('button');
+  btn.className='filter-btn';
+  btn.textContent=shortCat;
+  btn.style.color=color;
+  btn.addEventListener('click',()=>{
+    activeFilter = cat;
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    btn.style.borderColor=color;
+    btn.style.background=color+'22';
+  });
+  filtersEl.appendChild(btn);
+});
+
+// legend
+const legendEl = document.getElementById('legend');
+Object.entries(CATS).forEach(([cat,{color}])=>{
+  const count = THESES.filter(t=>catForThesis(t)===cat).length;
+  const item = document.createElement('div');
+  item.className='leg-item';
+  item.innerHTML=`<span class="leg-dot" style="background:${color}"></span><span>${cat} (${count})</span>`;
+  legendEl.appendChild(item);
+});
+const drItem = document.createElement('div');
+drItem.className='leg-item';
+drItem.innerHTML=`<span style="width:9px;height:9px;background:#fff;transform:rotate(45deg);flex-shrink:0;display:inline-block"></span><span>doutoramento ◇</span>`;
+legendEl.appendChild(drItem);
+
+window.addEventListener('resize', ()=>{ resize(); });
+resize();
+draw();
+</script>
